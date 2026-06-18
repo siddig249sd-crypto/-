@@ -1,0 +1,907 @@
+import { useState, useEffect } from "react";
+
+// ========== DATA ==========
+const quizQuestions = [
+  {
+    id: 1,
+    level: "beginner",
+    question: "Choose the correct verb: She ___ a student.",
+    options: ["is", "are", "am", "be"],
+    answer: "is",
+  },
+  {
+    id: 2,
+    level: "beginner",
+    question: "What is the plural of 'child'?",
+    options: ["childs", "childes", "children", "child"],
+    answer: "children",
+  },
+  {
+    id: 3,
+    level: "beginner",
+    question: "Choose the correct sentence:",
+    options: [
+      "He go to school every day.",
+      "He goes to school every day.",
+      "He going to school every day.",
+      "He gone to school every day.",
+    ],
+    answer: "He goes to school every day.",
+  },
+  {
+    id: 4,
+    level: "intermediate",
+    question: "Choose the correct form: By the time she arrived, we ___ dinner.",
+    options: [
+      "finished",
+      "had finished",
+      "have finished",
+      "were finishing",
+    ],
+    answer: "had finished",
+  },
+  {
+    id: 5,
+    level: "intermediate",
+    question: "Which sentence uses the passive voice correctly?",
+    options: [
+      "The book was wrote by her.",
+      "The book was written by her.",
+      "The book is write by her.",
+      "The book has write by her.",
+    ],
+    answer: "The book was written by her.",
+  },
+  {
+    id: 6,
+    level: "intermediate",
+    question: "Choose the correct conditional: If I ___ rich, I would travel the world.",
+    options: ["am", "was", "were", "be"],
+    answer: "were",
+  },
+  {
+    id: 7,
+    level: "advanced",
+    question: "The word 'ubiquitous' means:",
+    options: [
+      "Rare and precious",
+      "Present everywhere",
+      "Extremely dangerous",
+      "Beautifully designed",
+    ],
+    answer: "Present everywhere",
+  },
+  {
+    id: 8,
+    level: "advanced",
+    question: "Choose the sentence with correct subject-verb agreement:",
+    options: [
+      "Neither the teacher nor the students was present.",
+      "Neither the teacher nor the students were present.",
+      "Neither the teacher nor the students has been present.",
+      "Neither the teacher nor the students is present.",
+    ],
+    answer: "Neither the teacher nor the students were present.",
+  },
+  {
+    id: 9,
+    level: "advanced",
+    question: "Identify the rhetorical device: 'It was the best of times, it was the worst of times.'",
+    options: ["Metaphor", "Anaphora", "Hyperbole", "Oxymoron"],
+    answer: "Anaphora",
+  },
+  {
+    id: 10,
+    level: "beginner",
+    question: "Which word is an adjective?",
+    options: ["Run", "Quickly", "Beautiful", "Eat"],
+    answer: "Beautiful",
+  },
+];
+
+const levelData = {
+  beginner: {
+    label: "مبتدئ",
+    labelEn: "Beginner",
+    emoji: "🌱",
+    color: "#22C55E",
+    bgLight: "#F0FDF4",
+    borderColor: "#86EFAC",
+    description: "أنت في مرحلة البداية — وهذا أجمل مكان تبدأ منه!",
+    descriptionEn: "You're at the start — and that's the most exciting place to be!",
+    plan: [
+      {
+        week: "الأسبوع 1-2",
+        title: "الأساسيات والحروف",
+        tasks: [
+          "تعلم الأبجدية الإنجليزية والأصوات",
+          "كلمات يومية أساسية (تحية، أرقام، ألوان)",
+          "جمل قصيرة: I am, You are, He is",
+        ],
+        resources: [
+          { name: "English for Beginners - BBC", url: "https://www.bbc.co.uk/learningenglish/english/course/lower-intermediate", icon: "📺" },
+          { name: "Duolingo (مجاني)", url: "https://www.duolingo.com", icon: "🦜" },
+          { name: "EnglishClass101 YouTube", url: "https://www.youtube.com/@EnglishClass101", icon: "🎬" },
+        ],
+      },
+      {
+        week: "الأسبوع 3-4",
+        title: "المفردات والجمل البسيطة",
+        tasks: [
+          "100 كلمة شائعة في الإنجليزية",
+          "Present Simple Tense",
+          "أسئلة بسيطة: What, Where, Who",
+        ],
+        resources: [
+          { name: "Learn English with TV Series", url: "https://www.youtube.com/@LearnEnglishWithTVSeries", icon: "🎬" },
+          { name: "VOA Learning English", url: "https://learningenglish.voanews.com/", icon: "🌐" },
+          { name: "Cambridge Dictionary Free", url: "https://dictionary.cambridge.org/", icon: "📖" },
+        ],
+      },
+      {
+        week: "الأسبوع 5-8",
+        title: "المحادثة البسيطة",
+        tasks: [
+          "تعلم 200 كلمة أساسية إضافية",
+          "Past Simple Tense",
+          "محادثات يومية بسيطة",
+        ],
+        resources: [
+          { name: "Speak English With Vanessa", url: "https://www.youtube.com/@SpeakEnglishWithVanessa", icon: "🎬" },
+          { name: "BBC Learning English", url: "https://www.bbc.co.uk/learningenglish/", icon: "📻" },
+          { name: "Memrise Free", url: "https://www.memrise.com/", icon: "🧠" },
+        ],
+      },
+    ],
+    video: {
+      title: "كيف تتعلم الإنجليزية من الصفر؟",
+      url: "https://www.youtube.com/embed/FTrwxfCdFqQ",
+      description: "فيديو شامل من قناة BBC Learning English للمبتدئين الجدد",
+    },
+  },
+  intermediate: {
+    label: "متوسط",
+    labelEn: "Intermediate",
+    emoji: "🚀",
+    color: "#F59E0B",
+    bgLight: "#FFFBEB",
+    borderColor: "#FCD34D",
+    description: "ممتاز! أنت تمتلك قاعدة جيدة — الآن نبني عليها!",
+    descriptionEn: "Great! You have a solid base — now we build on it!",
+    plan: [
+      {
+        week: "الأسبوع 1-2",
+        title: "تعمق في القواعد",
+        tasks: [
+          "Perfect Tenses (Present, Past, Future Perfect)",
+          "Conditionals (First & Second)",
+          "Passive Voice",
+        ],
+        resources: [
+          { name: "English with Lucy", url: "https://www.youtube.com/@EnglishwithLucy", icon: "🎬" },
+          { name: "Grammarly Blog", url: "https://www.grammarly.com/blog/", icon: "✍️" },
+          { name: "Perfect English Grammar", url: "https://www.perfect-english-grammar.com/", icon: "📝" },
+        ],
+      },
+      {
+        week: "الأسبوع 3-4",
+        title: "المفردات المتوسطة",
+        tasks: [
+          "Collocations and Phrasal Verbs",
+          "Idioms الشائعة",
+          "Academic Word List",
+        ],
+        resources: [
+          { name: "Rachel's English", url: "https://www.youtube.com/@rachelsenglish", icon: "🎬" },
+          { name: "Anki (بطاقات تعليمية مجانية)", url: "https://apps.ankiweb.net/", icon: "🃏" },
+          { name: "Quizlet", url: "https://quizlet.com/", icon: "⚡" },
+        ],
+      },
+      {
+        week: "الأسبوع 5-8",
+        title: "الاستماع والمحادثة",
+        tasks: [
+          "مشاهدة أفلام/مسلسلات بالترجمة الإنجليزية",
+          "ممارسة Speaking مع ChatGPT أو Tandem",
+          "الاستماع لـ Podcasts بسرعة معتدلة",
+        ],
+        resources: [
+          { name: "TED Talks (مجاني)", url: "https://www.ted.com/", icon: "🎤" },
+          { name: "ESL Pod", url: "https://www.eslpod.com/", icon: "🎧" },
+          { name: "Real English Conversations", url: "https://www.youtube.com/@RealEnglishConversations", icon: "🎬" },
+        ],
+      },
+    ],
+    video: {
+      title: "ارتقِ بمستواك إلى Intermediate",
+      url: "https://www.youtube.com/embed/f6KKfLMcxrk",
+      description: "استراتيجيات متقدمة لتطوير اللغة في المستوى المتوسط",
+    },
+  },
+  advanced: {
+    label: "متقدم",
+    labelEn: "Advanced",
+    emoji: "🏆",
+    color: "#8B5CF6",
+    bgLight: "#F5F3FF",
+    borderColor: "#C4B5FD",
+    description: "رائع! أنت متقدم — الهدف الآن الإتقان الكامل!",
+    descriptionEn: "Outstanding! You're advanced — time to achieve full mastery!",
+    plan: [
+      {
+        week: "الأسبوع 1-2",
+        title: "إتقان القواعد المعقدة",
+        tasks: [
+          "Subjunctive Mood",
+          "Inversion and Ellipsis",
+          "Complex Conditional Structures",
+        ],
+        resources: [
+          { name: "Advanced English with Gary Ind.", url: "https://www.youtube.com/@AdvancedEnglish", icon: "🎬" },
+          { name: "The Economist Espresso", url: "https://www.economist.com/", icon: "📰" },
+          { name: "Oxford Learner's Dictionaries", url: "https://www.oxfordlearnersdictionaries.com/", icon: "📖" },
+        ],
+      },
+      {
+        week: "الأسبوع 3-4",
+        title: "الكتابة الأكاديمية والمهنية",
+        tasks: [
+          "Essays and Reports Writing",
+          "Business English",
+          "Academic Writing Style",
+        ],
+        resources: [
+          { name: "Purdue OWL (مجاني)", url: "https://owl.purdue.edu/", icon: "🦉" },
+          { name: "Coursera Academic English (مجاني للتدقيق)", url: "https://www.coursera.org/", icon: "🎓" },
+          { name: "FutureLearn", url: "https://www.futurelearn.com/", icon: "🌍" },
+        ],
+      },
+      {
+        week: "الأسبوع 5-8",
+        title: "الاستماع والفروق الدقيقة",
+        tasks: [
+          "Native-speed Podcasts (NPR, BBC World)",
+          "Debating and Argumentation",
+          "Humor, Sarcasm & Cultural References",
+        ],
+        resources: [
+          { name: "NPR Podcasts (مجاني)", url: "https://www.npr.org/podcasts/", icon: "🎙️" },
+          { name: "BBC World Service", url: "https://www.bbc.co.uk/worldservice", icon: "📻" },
+          { name: "NotePD Advanced English", url: "https://www.youtube.com/@NotePD", icon: "🎬" },
+        ],
+      },
+    ],
+    video: {
+      title: "طريقك إلى الإتقان التام",
+      url: "https://www.youtube.com/embed/j_oFGTSPLZs",
+      description: "تقنيات المتقدمين لإتقان اللغة الإنجليزية بشكل كامل",
+    },
+  },
+};
+
+// ========== COMPONENTS ==========
+
+function Header() {
+  return (
+    <div style={{
+      background: "linear-gradient(135deg, #0F172A 0%, #1E3A5F 50%, #0F172A 100%)",
+      padding: "32px 20px",
+      textAlign: "center",
+      borderBottom: "3px solid #1D4ED8",
+      position: "relative",
+      overflow: "hidden",
+    }}>
+      <div style={{
+        position: "absolute", top: 0, left: 0, right: 0, bottom: 0,
+        backgroundImage: "radial-gradient(circle at 20% 50%, rgba(29,78,216,0.15) 0%, transparent 50%), radial-gradient(circle at 80% 50%, rgba(124,58,237,0.1) 0%, transparent 50%)",
+      }} />
+      <div style={{ position: "relative", zIndex: 1 }}>
+        <div style={{ fontSize: "14px", color: "#60A5FA", letterSpacing: "4px", marginBottom: "8px", fontFamily: "monospace" }}>
+          🇸🇩 SUDANESE ENGLISH CHALLENGE
+        </div>
+        <h1 style={{
+          fontSize: "clamp(22px, 5vw, 38px)",
+          fontWeight: "900",
+          color: "#FFFFFF",
+          margin: "0 0 6px",
+          letterSpacing: "-0.5px",
+          fontFamily: "'Georgia', serif",
+        }}>
+          تحدي المذاكرة السوداني
+        </h1>
+        <div style={{
+          fontSize: "clamp(13px, 3vw, 18px)",
+          color: "#93C5FD",
+          fontStyle: "italic",
+          fontFamily: "Georgia, serif",
+        }}>
+          English | مستواك · خطتك · مستقبلك
+        </div>
+        <div style={{
+          marginTop: "16px",
+          display: "flex",
+          justifyContent: "center",
+          gap: "16px",
+          flexWrap: "wrap",
+        }}>
+          {["🌱 مبتدئ", "🚀 متوسط", "🏆 متقدم"].map((l, i) => (
+            <span key={i} style={{
+              background: "rgba(255,255,255,0.1)",
+              border: "1px solid rgba(255,255,255,0.2)",
+              borderRadius: "20px",
+              padding: "4px 14px",
+              color: "#E2E8F0",
+              fontSize: "13px",
+            }}>{l}</span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function HomeScreen({ onStartQuiz, onSkipQuiz }) {
+  return (
+    <div style={{ maxWidth: "680px", margin: "0 auto", padding: "32px 16px" }}>
+      <div style={{
+        background: "linear-gradient(135deg, #1E3A5F, #0F172A)",
+        borderRadius: "20px",
+        padding: "32px",
+        textAlign: "center",
+        marginBottom: "24px",
+        border: "1px solid #1D4ED8",
+        boxShadow: "0 20px 60px rgba(29,78,216,0.2)",
+      }}>
+        <div style={{ fontSize: "60px", marginBottom: "16px" }}>📚</div>
+        <h2 style={{ color: "#FFFFFF", fontSize: "24px", fontWeight: "800", margin: "0 0 12px", fontFamily: "Georgia, serif" }}>
+          أهلاً بك في تحدي المذاكرة!
+        </h2>
+        <p style={{ color: "#93C5FD", lineHeight: 1.8, margin: "0 0 8px", fontSize: "15px" }}>
+          هنا بنحدد مستواك في الإنجليزية ونعمل ليك خطة تطوير متكاملة
+        </p>
+        <p style={{ color: "#60A5FA", fontSize: "13px", margin: 0 }}>
+          Free resources • YouTube videos • Personalized plan
+        </p>
+      </div>
+
+      <div style={{
+        display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "12px", marginBottom: "28px",
+      }}>
+        {[
+          { icon: "🎯", title: "اختبار مستوى", desc: "10 أسئلة دقيقة" },
+          { icon: "📋", title: "خطة شخصية", desc: "8 أسابيع تطوير" },
+          { icon: "🎬", title: "فيديوهات", desc: "موارد مجانية" },
+        ].map((item, i) => (
+          <div key={i} style={{
+            background: "#0F172A",
+            border: "1px solid #1E3A5F",
+            borderRadius: "14px",
+            padding: "16px 10px",
+            textAlign: "center",
+          }}>
+            <div style={{ fontSize: "28px", marginBottom: "6px" }}>{item.icon}</div>
+            <div style={{ color: "#F1F5F9", fontSize: "12px", fontWeight: "700" }}>{item.title}</div>
+            <div style={{ color: "#64748B", fontSize: "11px", marginTop: "2px" }}>{item.desc}</div>
+          </div>
+        ))}
+      </div>
+
+      <button
+        onClick={onStartQuiz}
+        style={{
+          width: "100%",
+          padding: "18px",
+          background: "linear-gradient(135deg, #1D4ED8, #7C3AED)",
+          border: "none",
+          borderRadius: "14px",
+          color: "#FFFFFF",
+          fontSize: "17px",
+          fontWeight: "800",
+          cursor: "pointer",
+          marginBottom: "12px",
+          fontFamily: "Georgia, serif",
+          boxShadow: "0 8px 30px rgba(29,78,216,0.4)",
+          letterSpacing: "0.5px",
+        }}
+      >
+        🎯 ابدأ اختبار تحديد المستوى
+      </button>
+
+      <div style={{
+        background: "#0F172A",
+        border: "1px solid #334155",
+        borderRadius: "12px",
+        padding: "16px",
+        textAlign: "center",
+      }}>
+        <p style={{ color: "#64748B", fontSize: "13px", margin: "0 0 10px" }}>
+          أو اختر مستواك مباشرة:
+        </p>
+        <div style={{ display: "flex", gap: "8px", justifyContent: "center" }}>
+          {[
+            { key: "beginner", label: "🌱 مبتدئ" },
+            { key: "intermediate", label: "🚀 متوسط" },
+            { key: "advanced", label: "🏆 متقدم" },
+          ].map((l) => (
+            <button
+              key={l.key}
+              onClick={() => onSkipQuiz(l.key)}
+              style={{
+                padding: "8px 14px",
+                background: "#1E293B",
+                border: "1px solid #334155",
+                borderRadius: "8px",
+                color: "#94A3B8",
+                fontSize: "12px",
+                cursor: "pointer",
+              }}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function QuizScreen({ onComplete }) {
+  const [current, setCurrent] = useState(0);
+  const [answers, setAnswers] = useState({});
+  const [selected, setSelected] = useState(null);
+  const [showFeedback, setShowFeedback] = useState(false);
+
+  const q = quizQuestions[current];
+  const progress = ((current) / quizQuestions.length) * 100;
+
+  function handleSelect(option) {
+    if (showFeedback) return;
+    setSelected(option);
+    setShowFeedback(true);
+    setAnswers((prev) => ({ ...prev, [q.id]: { selected: option, correct: option === q.answer, level: q.level } }));
+  }
+
+  function handleNext() {
+    if (current + 1 < quizQuestions.length) {
+      setCurrent((c) => c + 1);
+      setSelected(null);
+      setShowFeedback(false);
+    } else {
+      onComplete(answers);
+    }
+  }
+
+  return (
+    <div style={{ maxWidth: "680px", margin: "0 auto", padding: "24px 16px" }}>
+      <div style={{ marginBottom: "20px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "8px" }}>
+          <span style={{ color: "#60A5FA", fontSize: "13px", fontWeight: "700" }}>
+            السؤال {current + 1} من {quizQuestions.length}
+          </span>
+          <span style={{ color: "#64748B", fontSize: "12px", textTransform: "capitalize" }}>
+            {q.level === "beginner" ? "🌱 مبتدئ" : q.level === "intermediate" ? "🚀 متوسط" : "🏆 متقدم"}
+          </span>
+        </div>
+        <div style={{ background: "#1E293B", borderRadius: "10px", height: "8px", overflow: "hidden" }}>
+          <div style={{
+            width: `${progress}%`,
+            height: "100%",
+            background: "linear-gradient(90deg, #1D4ED8, #7C3AED)",
+            borderRadius: "10px",
+            transition: "width 0.4s ease",
+          }} />
+        </div>
+      </div>
+
+      <div style={{
+        background: "#0F172A",
+        border: "1px solid #1E3A5F",
+        borderRadius: "16px",
+        padding: "28px 24px",
+        marginBottom: "20px",
+      }}>
+        <p style={{
+          color: "#F1F5F9", fontSize: "17px", lineHeight: 1.7,
+          margin: 0, fontWeight: "600", textAlign: "center",
+        }}>
+          {q.question}
+        </p>
+      </div>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+        {q.options.map((opt, i) => {
+          let bg = "#0F172A";
+          let border = "1px solid #1E293B";
+          let color = "#CBD5E1";
+          if (showFeedback) {
+            if (opt === q.answer) { bg = "#052E16"; border = "2px solid #22C55E"; color = "#86EFAC"; }
+            else if (opt === selected && opt !== q.answer) { bg = "#1C0A0A"; border = "2px solid #EF4444"; color = "#FCA5A5"; }
+          } else if (opt === selected) {
+            bg = "#1E3A5F"; border = "2px solid #3B82F6"; color = "#93C5FD";
+          }
+          return (
+            <button
+              key={i}
+              onClick={() => handleSelect(opt)}
+              style={{
+                background: bg, border, borderRadius: "12px", padding: "14px 18px",
+                color, fontSize: "14px", textAlign: "right", cursor: showFeedback ? "default" : "pointer",
+                transition: "all 0.2s", fontWeight: showFeedback && opt === q.answer ? "700" : "400",
+                display: "flex", alignItems: "center", gap: "10px",
+              }}
+            >
+              <span style={{
+                width: "26px", height: "26px", borderRadius: "50%",
+                background: showFeedback && opt === q.answer ? "#22C55E" : showFeedback && opt === selected ? "#EF4444" : "#1E293B",
+                display: "flex", alignItems: "center", justifyContent: "center", fontSize: "12px", flexShrink: 0,
+                color: "#FFF",
+              }}>
+                {showFeedback && opt === q.answer ? "✓" : showFeedback && opt === selected ? "✗" : ["A", "B", "C", "D"][i]}
+              </span>
+              {opt}
+            </button>
+          );
+        })}
+      </div>
+
+      {showFeedback && (
+        <div style={{ marginTop: "16px" }}>
+          <div style={{
+            background: selected === q.answer ? "#052E16" : "#1C0A0A",
+            border: `1px solid ${selected === q.answer ? "#22C55E" : "#EF4444"}`,
+            borderRadius: "12px", padding: "14px 18px",
+            color: selected === q.answer ? "#86EFAC" : "#FCA5A5",
+            fontSize: "14px", marginBottom: "12px",
+          }}>
+            {selected === q.answer ? "✅ ممتاز! الإجابة صحيحة" : `❌ الإجابة الصحيحة: ${q.answer}`}
+          </div>
+          <button
+            onClick={handleNext}
+            style={{
+              width: "100%", padding: "14px",
+              background: "linear-gradient(135deg, #1D4ED8, #7C3AED)",
+              border: "none", borderRadius: "12px", color: "#FFF",
+              fontSize: "15px", fontWeight: "700", cursor: "pointer",
+            }}
+          >
+            {current + 1 < quizQuestions.length ? "السؤال التالي ←" : "عرض نتيجتي 🎯"}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ResultScreen({ answers, onViewPlan }) {
+  const total = Object.keys(answers).length;
+  const correct = Object.values(answers).filter((a) => a.correct).length;
+  const score = Math.round((correct / total) * 100);
+
+  const byLevel = { beginner: { total: 0, correct: 0 }, intermediate: { total: 0, correct: 0 }, advanced: { total: 0, correct: 0 } };
+  Object.values(answers).forEach((a) => {
+    byLevel[a.level].total++;
+    if (a.correct) byLevel[a.level].correct++;
+  });
+
+  let level = "beginner";
+  if (score >= 80) level = "advanced";
+  else if (score >= 50) level = "intermediate";
+
+  const data = levelData[level];
+
+  return (
+    <div style={{ maxWidth: "680px", margin: "0 auto", padding: "24px 16px" }}>
+      <div style={{
+        background: "linear-gradient(135deg, #0F172A, #1E3A5F)",
+        border: `2px solid ${data.color}`,
+        borderRadius: "20px", padding: "32px", textAlign: "center", marginBottom: "20px",
+        boxShadow: `0 20px 60px ${data.color}30`,
+      }}>
+        <div style={{ fontSize: "64px", marginBottom: "12px" }}>{data.emoji}</div>
+        <div style={{ color: data.color, fontSize: "13px", letterSpacing: "3px", marginBottom: "8px" }}>
+          مستواك
+        </div>
+        <h2 style={{ color: "#FFF", fontSize: "32px", fontWeight: "900", margin: "0 0 4px", fontFamily: "Georgia, serif" }}>
+          {data.label}
+        </h2>
+        <div style={{ color: "#94A3B8", fontSize: "14px", marginBottom: "20px" }}>
+          {data.labelEn}
+        </div>
+        <div style={{
+          display: "inline-flex", alignItems: "center", gap: "8px",
+          background: `${data.color}20`, border: `1px solid ${data.color}50`,
+          borderRadius: "30px", padding: "8px 20px",
+        }}>
+          <span style={{ color: data.color, fontWeight: "900", fontSize: "22px" }}>{score}%</span>
+          <span style={{ color: "#94A3B8", fontSize: "13px" }}>{correct} / {total} صحيح</span>
+        </div>
+      </div>
+
+      <div style={{
+        background: "#0F172A", border: "1px solid #1E293B",
+        borderRadius: "16px", padding: "20px", marginBottom: "16px",
+      }}>
+        <h3 style={{ color: "#F1F5F9", fontSize: "15px", margin: "0 0 14px" }}>📊 أداؤك حسب المستوى</h3>
+        {Object.entries(byLevel).map(([lvl, d]) => {
+          if (d.total === 0) return null;
+          const pct = Math.round((d.correct / d.total) * 100);
+          const lvlColor = lvl === "beginner" ? "#22C55E" : lvl === "intermediate" ? "#F59E0B" : "#8B5CF6";
+          return (
+            <div key={lvl} style={{ marginBottom: "12px" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "4px" }}>
+                <span style={{ color: "#94A3B8", fontSize: "13px" }}>
+                  {lvl === "beginner" ? "🌱 مبتدئ" : lvl === "intermediate" ? "🚀 متوسط" : "🏆 متقدم"}
+                </span>
+                <span style={{ color: lvlColor, fontSize: "13px", fontWeight: "700" }}>{pct}%</span>
+              </div>
+              <div style={{ background: "#1E293B", borderRadius: "6px", height: "6px", overflow: "hidden" }}>
+                <div style={{ width: `${pct}%`, height: "100%", background: lvlColor, borderRadius: "6px" }} />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <div style={{
+        background: `${data.bgLight}`, border: `1px solid ${data.borderColor}`,
+        borderRadius: "14px", padding: "16px", marginBottom: "20px",
+      }}>
+        <p style={{ color: "#1E293B", margin: 0, fontSize: "15px", fontWeight: "600", textAlign: "center" }}>
+          {data.description}
+        </p>
+      </div>
+
+      <button
+        onClick={() => onViewPlan(level)}
+        style={{
+          width: "100%", padding: "18px",
+          background: `linear-gradient(135deg, ${data.color}, ${data.color}AA)`,
+          border: "none", borderRadius: "14px", color: "#FFF",
+          fontSize: "17px", fontWeight: "800", cursor: "pointer",
+          boxShadow: `0 8px 30px ${data.color}40`,
+          fontFamily: "Georgia, serif",
+        }}
+      >
+        {data.emoji} عرض خطة التطوير بتاعتي
+      </button>
+    </div>
+  );
+}
+
+function PlanScreen({ level, onBack, fromQuiz }) {
+  const data = levelData[level];
+  const [activeWeek, setActiveWeek] = useState(0);
+  const [showVideo, setShowVideo] = useState(false);
+
+  return (
+    <div style={{ maxWidth: "680px", margin: "0 auto", padding: "24px 16px" }}>
+      <div style={{
+        background: "linear-gradient(135deg, #0F172A, #1E293B)",
+        border: `2px solid ${data.color}`,
+        borderRadius: "20px", padding: "24px",
+        textAlign: "center", marginBottom: "20px",
+      }}>
+        <div style={{ fontSize: "48px", marginBottom: "8px" }}>{data.emoji}</div>
+        <h2 style={{ color: "#FFF", fontSize: "22px", fontWeight: "900", margin: "0 0 6px", fontFamily: "Georgia, serif" }}>
+          خطة {data.label} — 8 أسابيع
+        </h2>
+        <p style={{ color: "#94A3B8", margin: 0, fontSize: "14px" }}>
+          {data.description}
+        </p>
+      </div>
+
+      {/* Video Section */}
+      <div style={{
+        background: "#0F172A", border: "1px solid #1E293B",
+        borderRadius: "16px", overflow: "hidden", marginBottom: "20px",
+      }}>
+        <div
+          onClick={() => setShowVideo(!showVideo)}
+          style={{
+            padding: "16px 20px", cursor: "pointer",
+            display: "flex", alignItems: "center", justifyContent: "space-between",
+            background: showVideo ? "#1E293B" : "transparent",
+          }}
+        >
+          <div>
+            <div style={{ color: "#60A5FA", fontSize: "12px", marginBottom: "2px" }}>🎬 فيديو تعليمي</div>
+            <div style={{ color: "#F1F5F9", fontSize: "14px", fontWeight: "700" }}>{data.video.title}</div>
+          </div>
+          <span style={{ color: data.color, fontSize: "20px" }}>{showVideo ? "▲" : "▼"}</span>
+        </div>
+        {showVideo && (
+          <div style={{ padding: "0 16px 16px" }}>
+            <div style={{ borderRadius: "12px", overflow: "hidden", marginBottom: "10px" }}>
+              <iframe
+                width="100%"
+                height="240"
+                src={data.video.url}
+                title={data.video.title}
+                frameBorder="0"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                style={{ display: "block" }}
+              />
+            </div>
+            <p style={{ color: "#64748B", fontSize: "12px", margin: 0 }}>{data.video.description}</p>
+          </div>
+        )}
+      </div>
+
+      {/* Week Tabs */}
+      <div style={{ display: "flex", gap: "8px", marginBottom: "16px", overflowX: "auto", paddingBottom: "4px" }}>
+        {data.plan.map((week, i) => (
+          <button
+            key={i}
+            onClick={() => setActiveWeek(i)}
+            style={{
+              padding: "8px 14px", whiteSpace: "nowrap",
+              background: activeWeek === i ? data.color : "#0F172A",
+              border: `1px solid ${activeWeek === i ? data.color : "#1E293B"}`,
+              borderRadius: "8px",
+              color: activeWeek === i ? "#FFF" : "#64748B",
+              fontSize: "12px", fontWeight: "700", cursor: "pointer",
+            }}
+          >
+            {week.week}
+          </button>
+        ))}
+      </div>
+
+      {/* Active Week Content */}
+      {data.plan.map((week, i) => (
+        <div key={i} style={{ display: activeWeek === i ? "block" : "none" }}>
+          <div style={{
+            background: "#0F172A", border: `1px solid ${data.color}30`,
+            borderRadius: "16px", padding: "20px", marginBottom: "16px",
+          }}>
+            <h3 style={{ color: data.color, fontSize: "16px", fontWeight: "800", margin: "0 0 14px" }}>
+              📌 {week.title}
+            </h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+              {week.tasks.map((task, j) => (
+                <div key={j} style={{
+                  display: "flex", alignItems: "flex-start", gap: "10px",
+                  background: "#1E293B", borderRadius: "10px", padding: "10px 14px",
+                }}>
+                  <span style={{ color: data.color, fontSize: "16px", flexShrink: 0 }}>✓</span>
+                  <span style={{ color: "#CBD5E1", fontSize: "13px", lineHeight: 1.6 }}>{task}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div style={{
+            background: "#0F172A", border: "1px solid #1E293B",
+            borderRadius: "16px", padding: "20px",
+          }}>
+            <h3 style={{ color: "#F1F5F9", fontSize: "15px", fontWeight: "800", margin: "0 0 14px" }}>
+              🌐 موارد مجانية
+            </h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              {week.resources.map((res, j) => (
+                <a
+                  key={j}
+                  href={res.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{
+                    display: "flex", alignItems: "center", gap: "12px",
+                    background: "#1E293B", border: `1px solid ${data.color}20`,
+                    borderRadius: "10px", padding: "12px 14px",
+                    textDecoration: "none", transition: "all 0.2s",
+                  }}
+                  onMouseEnter={(e) => e.currentTarget.style.borderColor = data.color}
+                  onMouseLeave={(e) => e.currentTarget.style.borderColor = `${data.color}20`}
+                >
+                  <span style={{ fontSize: "22px" }}>{res.icon}</span>
+                  <div>
+                    <div style={{ color: "#F1F5F9", fontSize: "13px", fontWeight: "600" }}>{res.name}</div>
+                    <div style={{ color: "#60A5FA", fontSize: "11px" }}>افتح الموقع ←</div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+      ))}
+
+      <div style={{ display: "flex", gap: "10px", marginTop: "20px" }}>
+        <button
+          onClick={onBack}
+          style={{
+            flex: 1, padding: "14px",
+            background: "#1E293B", border: "1px solid #334155",
+            borderRadius: "12px", color: "#94A3B8",
+            fontSize: "14px", cursor: "pointer",
+          }}
+        >
+          ← رجوع
+        </button>
+        {/* Switch levels */}
+        <div style={{ flex: 2, display: "flex", gap: "8px" }}>
+          {["beginner", "intermediate", "advanced"].filter((l) => l !== level).map((l) => (
+            <button
+              key={l}
+              onClick={() => window.dispatchEvent(new CustomEvent("switchLevel", { detail: l }))}
+              style={{
+                flex: 1, padding: "14px",
+                background: "#0F172A", border: "1px solid #1E293B",
+                borderRadius: "12px", color: "#64748B",
+                fontSize: "12px", cursor: "pointer",
+              }}
+            >
+              {levelData[l].emoji}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ========== MAIN APP ==========
+export default function App() {
+  const [screen, setScreen] = useState("home"); // home, quiz, result, plan
+  const [quizAnswers, setQuizAnswers] = useState({});
+  const [selectedLevel, setSelectedLevel] = useState(null);
+
+  useEffect(() => {
+    const handler = (e) => {
+      setSelectedLevel(e.detail);
+      setScreen("plan");
+    };
+    window.addEventListener("switchLevel", handler);
+    return () => window.removeEventListener("switchLevel", handler);
+  }, []);
+
+  return (
+    <div style={{
+      minHeight: "100vh",
+      background: "#020817",
+      fontFamily: "'Segoe UI', 'Noto Sans Arabic', Arial, sans-serif",
+      direction: "rtl",
+    }}>
+      <Header />
+
+      {screen === "home" && (
+        <HomeScreen
+          onStartQuiz={() => setScreen("quiz")}
+          onSkipQuiz={(level) => { setSelectedLevel(level); setScreen("plan"); }}
+        />
+      )}
+
+      {screen === "quiz" && (
+        <QuizScreen
+          onComplete={(answers) => {
+            setQuizAnswers(answers);
+            setScreen("result");
+          }}
+        />
+      )}
+
+      {screen === "result" && (
+        <ResultScreen
+          answers={quizAnswers}
+          onViewPlan={(level) => { setSelectedLevel(level); setScreen("plan"); }}
+        />
+      )}
+
+      {screen === "plan" && selectedLevel && (
+        <PlanScreen
+          level={selectedLevel}
+          fromQuiz={Object.keys(quizAnswers).length > 0}
+          onBack={() => setScreen(Object.keys(quizAnswers).length > 0 ? "result" : "home")}
+        />
+      )}
+
+      <div style={{
+        textAlign: "center", padding: "24px 16px",
+        borderTop: "1px solid #1E293B",
+        color: "#334155", fontSize: "12px",
+      }}>
+        🇸🇩 تحدي المذاكرة السوداني | English — جميع المصادر مجانية 100%
+      </div>
+    </div>
+  );
+}
